@@ -3,6 +3,11 @@
   const ctx = canvas.getContext("2d");
   const root = document.documentElement;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const compactViewport = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+  const limitedCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+  const lowPower = compactViewport || limitedCpu;
+  const targetFrameInterval = lowPower ? 1000 / 30 : 0;
+  const monoFont = getComputedStyle(root).getPropertyValue("--mono").trim() || "monospace";
 
   const ui = {
     countdown: document.querySelector("#countdown"),
@@ -58,7 +63,7 @@
     spin: !reducedMotion,
     lights: true,
     snow: !reducedMotion,
-    glow: true,
+    glow: !lowPower,
     angle: 0.34,
     velocity: 0.32,
     reveal: 0,
@@ -79,8 +84,16 @@
   let rockets = [];
   let skyFlash = 0;
   let lastFrame = performance.now();
+  let lastRender = 0;
+  let lastStatsUpdate = 0;
   let smoothedFps = 60;
-  let nextFirework = performance.now() + 650;
+  let nextFirework = performance.now() + (lowPower ? 3200 : 650);
+  let angleCos = Math.cos(state.angle);
+  let angleSin = Math.sin(state.angle);
+  let backgroundGradient;
+  let snowBankGradient;
+  let currentCharacterCount = 0;
+  let currentLightCount = 0;
 
   const random = (min, max) => min + Math.random() * (max - min);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -101,12 +114,22 @@
   function resize() {
     width = innerWidth;
     height = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = lowPower
+      ? Math.min(devicePixelRatio || 1, width < 500 ? 1 : 1.2)
+      : Math.min(devicePixelRatio || 1, 2);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    backgroundGradient = ctx.createRadialGradient(width * .52, height * .43, 20, width * .52, height * .43, Math.max(width, height) * .7);
+    backgroundGradient.addColorStop(0, "#090b0b");
+    backgroundGradient.addColorStop(.55, "#050606");
+    backgroundGradient.addColorStop(1, "#020303");
+    const groundY = height - Math.max(76, height * .085);
+    snowBankGradient = ctx.createLinearGradient(0, groundY, 0, height);
+    snowBankGradient.addColorStop(0, "rgba(212, 247, 255, .17)");
+    snowBankGradient.addColorStop(1, "rgba(90, 148, 170, .025)");
     createScene();
   }
 
@@ -114,7 +137,7 @@
     const theme = themes[state.lang];
     treePoints = [];
     garlandPoints = [];
-    const layers = width < 600 ? 42 : 58;
+    const layers = lowPower ? 30 : 58;
     const { treeH } = getTreeLayout();
     const baseR = treeH * .34;
     const radiusAt = (yN) => {
@@ -126,7 +149,7 @@
     for (let layer = 0; layer < layers; layer += 1) {
       const yN = layer / (layers - 1);
       const radius = radiusAt(yN);
-      const count = Math.max(6, Math.floor(radius / (width < 600 ? 4.7 : 4.1)));
+      const count = Math.max(6, Math.floor(radius / (lowPower ? 6.4 : 4.1)));
       for (let index = 0; index < count; index += 1) {
         if (Math.random() < .075) continue;
         const theta = (index / count) * Math.PI * 2 + layer * .29;
@@ -147,7 +170,8 @@
 
     // Dedicated code labels: evenly distributed, large, and attached to the
     // outer surface so language words remain readable while the tree rotates.
-    for (let ring = 0; ring < 2; ring += 1) {
+    const tokenRings = lowPower ? 1 : 2;
+    for (let ring = 0; ring < tokenRings; ring += 1) {
       theme.tokens.forEach((token, index) => {
         const yN = .2 + ((index * .127 + ring * .29) % .62);
         const theta = (index / theme.tokens.length) * Math.PI * 2 + ring * 1.43;
@@ -165,9 +189,11 @@
       });
     }
 
-    for (let turn = 0; turn < 2; turn += 1) {
-      for (let step = 0; step < 135; step += 1) {
-        const yN = .13 + (step / 134) * .78;
+    const garlandTurns = lowPower ? 1 : 2;
+    const garlandSteps = lowPower ? 82 : 135;
+    for (let turn = 0; turn < garlandTurns; turn += 1) {
+      for (let step = 0; step < garlandSteps; step += 1) {
+        const yN = .13 + (step / (garlandSteps - 1)) * .78;
         const theta = yN * Math.PI * 6 + turn * Math.PI * .67;
         const radius = radiusAt(yN) * 1.02;
         garlandPoints.push({
@@ -180,7 +206,8 @@
       }
     }
 
-    stars = Array.from({ length: Math.min(170, Math.floor(width / 7)) }, () => ({
+    const starCount = lowPower ? Math.min(72, Math.floor(width / 10)) : Math.min(170, Math.floor(width / 7));
+    stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height * .82,
       size: random(.4, 1.7),
@@ -188,7 +215,8 @@
       phase: random(0, Math.PI * 2),
     }));
 
-    snow = Array.from({ length: Math.min(210, Math.floor(width / 5)) }, () => ({
+    const snowCount = lowPower ? Math.min(88, Math.floor(width / 7)) : Math.min(210, Math.floor(width / 5));
+    snow = Array.from({ length: snowCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       size: random(.5, 1.8),
@@ -200,25 +228,20 @@
   }
 
   function project(point, centerX, centerY, scale = 1) {
-    const cos = Math.cos(state.angle);
-    const sin = Math.sin(state.angle);
-    const x = point.x * cos - point.z * sin;
-    const z = point.x * sin + point.z * cos;
+    const x = point.x * angleCos - point.z * angleSin;
+    const z = point.x * angleSin + point.z * angleCos;
     const perspective = 850 / (850 - z);
     return { x: centerX + x * perspective * scale, y: centerY + point.y * perspective * scale, z, p: perspective };
   }
 
   function drawBackground(time) {
-    const gradient = ctx.createRadialGradient(width * .52, height * .43, 20, width * .52, height * .43, Math.max(width, height) * .7);
-    gradient.addColorStop(0, "#090b0b");
-    gradient.addColorStop(.55, "#050606");
-    gradient.addColorStop(1, "#020303");
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = backgroundGradient;
     ctx.fillRect(0, 0, width, height);
 
     ctx.fillStyle = "rgba(255,255,255,.04)";
-    for (let x = 0; x < width; x += 42) ctx.fillRect(x, 0, 1, height);
-    for (let y = 0; y < height; y += 42) ctx.fillRect(0, y, width, 1);
+    const gridStep = lowPower ? 58 : 42;
+    for (let x = 0; x < width; x += gridStep) ctx.fillRect(x, 0, 1, height);
+    for (let y = 0; y < height; y += gridStep) ctx.fillRect(0, y, width, 1);
 
     for (const star of stars) {
       ctx.globalAlpha = star.alpha * (.72 + Math.sin(time * .001 + star.phase) * .28);
@@ -229,9 +252,6 @@
 
     // Snow bank along the horizon.
     const groundY = height - Math.max(76, height * .085);
-    const snowBank = ctx.createLinearGradient(0, groundY, 0, height);
-    snowBank.addColorStop(0, "rgba(212, 247, 255, .17)");
-    snowBank.addColorStop(1, "rgba(90, 148, 170, .025)");
     ctx.beginPath();
     ctx.moveTo(0, groundY + 8);
     for (let x = 0; x <= width; x += 32) {
@@ -240,7 +260,7 @@
     ctx.lineTo(width, height);
     ctx.lineTo(0, height);
     ctx.closePath();
-    ctx.fillStyle = snowBank;
+    ctx.fillStyle = snowBankGradient;
     ctx.fill();
     ctx.strokeStyle = "rgba(225, 251, 255, .2)";
     ctx.lineWidth = 1;
@@ -298,7 +318,7 @@
       }
 
       const fontSize = Math.max(point.type === "token" ? 9 : 6.5, size);
-      ctx.font = `700 ${fontSize}px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+      ctx.font = `700 ${fontSize}px ${monoFont}`;
       ctx.globalAlpha = alpha;
       ctx.shadowBlur = state.glow && depth > .45 ? (point.type === "token" ? 8 : 7) : 0;
       ctx.shadowColor = point.type === "token" ? theme.accent : color;
@@ -312,7 +332,7 @@
         .map((p) => ({ ...p, ...project(p, centerX, centerY, scale) }))
         .filter((p) => p.z > -25)
         .sort((a, b) => a.z - b.z);
-      ctx.font = `700 ${Math.max(6, 8 * scale)}px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+      ctx.font = `700 ${Math.max(6, 8 * scale)}px ${monoFont}`;
       for (let i = 0; i < garland.length; i += 1) {
         const point = garland[i];
         ctx.globalAlpha = .45 + .5 * Math.sin(time * .002 + i * .3) ** 2;
@@ -331,7 +351,7 @@
       ctx.fillStyle = theme.lights[0];
       ctx.shadowBlur = state.glow ? 30 : 0;
       ctx.shadowColor = theme.lights[0];
-      ctx.font = `${Math.max(23, 35 * scale * pulse)}px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+      ctx.font = `${Math.max(23, 35 * scale * pulse)}px ${monoFont}`;
       ctx.fillText("✦", centerX, topY);
     }
 
@@ -340,18 +360,18 @@
       ctx.shadowBlur = 0;
       ctx.globalAlpha = .75;
       ctx.fillStyle = "#b77c4f";
-      ctx.font = `700 ${Math.max(8, 11 * scale)}px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+      ctx.font = `700 ${Math.max(8, 11 * scale)}px ${monoFont}`;
       ctx.fillText("[|||||]", centerX, baseY + 2);
       ctx.globalAlpha = .85;
       ctx.fillStyle = theme.accent;
-      ctx.font = `700 ${Math.max(7, 9 * scale)}px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+      ctx.font = `700 ${Math.max(7, 9 * scale)}px ${monoFont}`;
       ctx.fillText("{ CHEERS }   < 2027 />   [ NEW_BEGINNING ]", centerX, baseY + 25 * scale);
     }
 
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
-    ui.chars.textContent = projected.length.toLocaleString("en-US");
-    ui.lights.textContent = state.lights ? lightCount.toString() : "OFF";
+    currentCharacterCount = projected.length;
+    currentLightCount = lightCount;
   }
 
   function drawSnow(dt) {
@@ -375,6 +395,7 @@
   }
 
   function launchFirework(targetX = random(width * .16, width * .84), targetY = random(height * .12, height * .45)) {
+    if (rockets.length >= (lowPower ? 2 : 6)) return;
     const theme = themes[state.lang];
     const startX = random(width * .22, width * .78);
     rockets.push({
@@ -409,7 +430,7 @@
       rocket.x = rocket.startX + (rocket.targetX - rocket.startX) * progress;
       rocket.y = rocket.startY + (rocket.targetY - rocket.startY) * eased;
       rocket.trail.push({ x: rocket.x, y: rocket.y, life: 1 });
-      if (rocket.trail.length > 18) rocket.trail.shift();
+      if (rocket.trail.length > (lowPower ? 9 : 18)) rocket.trail.shift();
 
       ctx.lineCap = "round";
       for (let t = 1; t < rocket.trail.length; t += 1) {
@@ -433,7 +454,7 @@
       ctx.globalAlpha = 1;
 
       if (progress >= 1) {
-        burst(rocket.targetX, rocket.targetY, Math.floor(random(74, 126)));
+        burst(rocket.targetX, rocket.targetY, Math.floor(random(lowPower ? 34 : 74, lowPower ? 52 : 126)));
         skyFlash = .9;
         rockets.splice(i, 1);
       }
@@ -442,6 +463,10 @@
 
   function burst(x = width * .52, y = height * .43, amount = 70) {
     const theme = themes[state.lang];
+    amount = Math.min(amount, lowPower ? 52 : 126);
+    const particleLimit = lowPower ? 120 : 360;
+    const overflow = particles.length + amount - particleLimit;
+    if (overflow > 0) particles.splice(0, overflow);
     for (let i = 0; i < amount; i += 1) {
       const angle = (i / amount) * Math.PI * 2 + random(-.12, .12);
       const speed = random(38, 145);
@@ -451,7 +476,7 @@
 
   function drawParticles(dt) {
     ctx.textAlign = "center";
-    ctx.font = `700 10px ${getComputedStyle(root).getPropertyValue("--mono")}`;
+    ctx.font = `700 10px ${monoFont}`;
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const p = particles[i];
       p.age += dt;
@@ -472,8 +497,18 @@
   }
 
   function frame(now) {
+    if (document.hidden) {
+      lastFrame = now;
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (targetFrameInterval && lastRender && now - lastRender < targetFrameInterval) {
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(.04, (now - lastFrame) / 1000 || .016);
     lastFrame = now;
+    lastRender = now;
     smoothedFps += ((1 / dt) - smoothedFps) * .04;
 
     if (!state.dragging) {
@@ -482,6 +517,8 @@
       state.angle += state.velocity * dt;
     }
     state.reveal = Math.min(1, state.reveal + dt * .34);
+    angleCos = Math.cos(state.angle);
+    angleSin = Math.sin(state.angle);
 
     drawBackground(now);
     drawTree(now);
@@ -491,12 +528,17 @@
 
     if (!reducedMotion && now >= nextFirework) {
       launchFirework();
-      if (Math.random() > .58) setTimeout(() => launchFirework(), 260);
-      nextFirework = now + random(1050, 2100);
+      if (!lowPower && Math.random() > .58) setTimeout(() => launchFirework(), 260);
+      nextFirework = now + (lowPower ? random(3600, 5600) : random(1050, 2100));
     }
 
-    ui.rotation.textContent = `${((((state.angle * 180 / Math.PI) % 360) + 360) % 360).toFixed(1).padStart(5, "0")}°`;
-    ui.fps.textContent = Math.round(smoothedFps).toString();
+    if (now - lastStatsUpdate > 250) {
+      ui.rotation.textContent = `${((((state.angle * 180 / Math.PI) % 360) + 360) % 360).toFixed(1).padStart(5, "0")}°`;
+      ui.fps.textContent = Math.round(smoothedFps).toString();
+      ui.chars.textContent = currentCharacterCount.toLocaleString("en-US");
+      ui.lights.textContent = state.lights ? currentLightCount.toString() : "OFF";
+      lastStatsUpdate = now;
+    }
     requestAnimationFrame(frame);
   }
 
@@ -515,7 +557,14 @@
       button.setAttribute("aria-pressed", active.toString());
     });
     createScene();
-    burst(width * .52, height * .43, 38);
+    burst(width * .52, height * .43, lowPower ? 24 : 38);
+  }
+
+  if (lowPower) {
+    root.classList.add("low-power");
+    const glowButton = document.querySelector('[data-toggle="glow"]');
+    glowButton.classList.remove("active");
+    glowButton.setAttribute("aria-pressed", "false");
   }
 
   document.querySelectorAll(".lang").forEach((button) => button.addEventListener("click", () => changeLanguage(button.dataset.lang)));
@@ -531,8 +580,8 @@
 
   document.querySelector("#burstButton").addEventListener("click", () => {
     launchFirework(width * .34, height * .24);
-    setTimeout(() => launchFirework(width * .52, height * .16), 180);
-    setTimeout(() => launchFirework(width * .69, height * .27), 360);
+    setTimeout(() => launchFirework(width * (lowPower ? .66 : .52), height * .18), 180);
+    if (!lowPower) setTimeout(() => launchFirework(width * .69, height * .27), 360);
   });
 
   canvas.addEventListener("pointerdown", (event) => {
@@ -586,6 +635,11 @@
   }
 
   addEventListener("resize", resize);
+  addEventListener("visibilitychange", () => {
+    lastFrame = performance.now();
+    lastRender = 0;
+    if (!document.hidden) nextFirework = performance.now() + (lowPower ? 3200 : 650);
+  });
   updateClock();
   setInterval(updateClock, 1000);
   resize();

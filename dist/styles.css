@@ -287,17 +287,21 @@ button { font: inherit; }
 @media (max-width: 850px) {
   .hero-copy, .telemetry { display: none; }
   .interaction-hint, .command-chip { display: none; }
+  .topbar { backdrop-filter: none; background: rgba(2, 3, 3, .96); }
+  .control-dock { backdrop-filter: none; background: rgba(8, 9, 9, .96); }
   .dock-actions { overflow-x: auto; }
   .mini-toggle, .burst-button { min-height: 44px; }
   .burst-button { min-width: 150px; }
 }
 
 @media (max-width: 620px) {
+  .scanlines { display: none; }
   .santa-flight {
     top: 72px;
     width: clamp(260px, 68vw, 420px);
     animation-duration: 18s;
   }
+  .santa-flight img { filter: none; animation: none; }
   .topbar { min-height: 66px; padding: max(11px, env(safe-area-inset-top)) 13px 10px; grid-template-columns: 1fr auto; }
   .identity-mark { width: 35px; height: 35px; }
   .identity b { font-size: .75rem; }
@@ -314,6 +318,9 @@ button { font: inherit; }
   .burst-button { font-size: .54rem; min-width: 130px; }
   .mobile-hint { display: block; position: fixed; z-index: 6; bottom: 126px; left: 0; right: 0; color: var(--muted); text-align: center; font-size: .63rem; pointer-events: none; }
 }
+
+.low-power .scanlines { display: none; }
+.low-power .santa-flight img { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

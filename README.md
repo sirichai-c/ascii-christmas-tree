@@ -11,6 +11,8 @@
 </p>
 
 <p align="center">
+  <a href="https://newyeartree2027.vercel.app/"><strong>Open Live Experience</strong></a>
+  ·
   <a href="#gallery">Gallery</a>
   ·
   <a href="#run-locally">Run Locally</a>
@@ -22,8 +24,11 @@
   <img alt="HTML5" src="https://img.shields.io/badge/HTML5-native-E34F26?style=flat-square&logo=html5&logoColor=white" />
   <img alt="CSS3" src="https://img.shields.io/badge/CSS3-responsive-1572B6?style=flat-square&logo=css3&logoColor=white" />
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=111" />
+  <a href="https://newyeartree2027.vercel.app/"><img alt="Live deployment" src="https://img.shields.io/badge/Live-newyeartree2027.vercel.app-65FF9A?style=flat-square&logo=vercel&logoColor=111" /></a>
   <img alt="No dependencies" src="https://img.shields.io/badge/runtime_dependencies-0-65FF9A?style=flat-square" />
 </p>
+
+![Animated original blue winter crew clearing falling snow](docs/media/snow-cleanup-crew.svg)
 
 ---
 
@@ -32,6 +37,10 @@
 NEW YEAR TREE turns the browser into a developer-themed New Year scene. Thousands of programming characters form a layered 3D tree that rotates in real time, changes identity with each language mode, and sits inside a responsive winter environment with snow, fireworks, live telemetry, a countdown, and a realistic Santa flight.
 
 The experience is deliberately framework-free: the entire scene is rendered with the Canvas 2D API and enhanced with lightweight HTML and CSS.
+
+### Live experience
+
+Visit **[newyeartree2027.vercel.app](https://newyeartree2027.vercel.app/)** to explore the complete interactive scene.
 
 ## Gallery
 
@@ -59,6 +68,7 @@ The experience is deliberately framework-free: the entire scene is rendered with
 - **Winter atmosphere** — snowfall, star field, snow banks, glow, garlands, lights, and animated Santa flight.
 - **Live dashboard** — rotation, character count, light count, FPS, local time, and the 2027 countdown.
 - **Responsive layout** — composed for desktop, tablet, and mobile screens.
+- **Adaptive performance mode** — reduces Canvas density, effects, and frame rate on mobile and lower-power devices.
 - **Motion-aware** — respects the user's `prefers-reduced-motion` setting.
 - **Zero runtime dependencies** — no framework, package install, or build step is required.
 
@@ -118,7 +128,8 @@ You can also open `dist/index.html` directly, although a local server gives beha
 ├── docs/
 │   ├── media/
 │   │   ├── new-year-tree-logo.png
-│   │   └── readme-winter-header.svg
+│   │   ├── readme-winter-header.svg
+│   │   └── snow-cleanup-crew.svg
 │   └── screenshots/
 │       ├── cpp-mode.png
 │       ├── javascript-mode.png
