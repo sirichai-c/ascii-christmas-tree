@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">NEW YEAR TREE animated winter banner</title>
+  <desc id="desc">A developer-themed New Year banner with an ASCII tree, falling snow, and a blinking terminal cursor.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020303"/>
+      <stop offset="1" stop-color="#06110c"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#65ff9a" stroke-opacity=".055"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="typeReveal">
+      <rect x="468" y="132" width="0" height="70">
+        <animate attributeName="width" values="0;590;590" keyTimes="0;.72;1" dur="4.8s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="360" rx="18" fill="url(#sky)"/>
+  <rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="#65ff9a" stroke-opacity=".25"/>
+
+  <g fill="#dfffea">
+    <circle cx="42" cy="-12" r="2"><animate attributeName="cy" from="-12" to="372" dur="8.2s" repeatCount="indefinite"/></circle>
+    <circle cx="118" cy="-18" r="3" opacity=".7"><animate attributeName="cy" from="-18" to="370" dur="11s" begin="-4s" repeatCount="indefinite"/></circle>
+    <circle cx="202" cy="-8" r="1.7"><animate attributeName="cy" from="-8" to="366" dur="7.4s" begin="-2s" repeatCount="indefinite"/></circle>
+    <circle cx="294" cy="-20" r="2.4" opacity=".8"><animate attributeName="cy" from="-20" to="370" dur="9.8s" begin="-7s" repeatCount="indefinite"/></circle>
+    <circle cx="386" cy="-10" r="1.8"><animate attributeName="cy" from="-10" to="366" dur="8.8s" begin="-5s" repeatCount="indefinite"/></circle>
+    <circle cx="482" cy="-16" r="2.8" opacity=".65"><animate attributeName="cy" from="-16" to="372" dur="12s" begin="-3s" repeatCount="indefinite"/></circle>
+    <circle cx="568" cy="-8" r="1.6"><animate attributeName="cy" from="-8" to="368" dur="7.7s" begin="-6s" repeatCount="indefinite"/></circle>
+    <circle cx="662" cy="-14" r="2.2"><animate attributeName="cy" from="-14" to="370" dur="9.2s" begin="-1s" repeatCount="indefinite"/></circle>
+    <circle cx="758" cy="-18" r="3" opacity=".72"><animate attributeName="cy" from="-18" to="368" dur="11.6s" begin="-8s" repeatCount="indefinite"/></circle>
+    <circle cx="846" cy="-10" r="1.7"><animate attributeName="cy" from="-10" to="366" dur="8.4s" begin="-3s" repeatCount="indefinite"/></circle>
+    <circle cx="938" cy="-20" r="2.5" opacity=".8"><animate attributeName="cy" from="-20" to="372" dur="10.4s" begin="-5s" repeatCount="indefinite"/></circle>
+    <circle cx="1030" cy="-12" r="1.8"><animate attributeName="cy" from="-12" to="368" dur="7.9s" begin="-4s" repeatCount="indefinite"/></circle>
+    <circle cx="1142" cy="-18" r="2.7" opacity=".68"><animate attributeName="cy" from="-18" to="370" dur="11.2s" begin="-6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="middle" filter="url(#glow)">
+    <text x="274" y="72" fill="#ffe475" font-size="36">✦<animate attributeName="opacity" values=".55;1;.55" dur="1.8s" repeatCount="indefinite"/></text>
+    <text x="274" y="108" fill="#65ff9a" font-size="25">/*\</text>
+    <text x="274" y="136" fill="#65ff9a" font-size="25">/**\</text>
+    <text x="274" y="164" fill="#65ff9a" font-size="25">/{&gt;_}\</text>
+    <text x="274" y="192" fill="#65ff9a" font-size="25">/async\</text>
+    <text x="274" y="220" fill="#65ff9a" font-size="25">/const=[]\</text>
+    <text x="274" y="248" fill="#65ff9a" font-size="25">/HELLO_2027\</text>
+    <text x="274" y="276" fill="#65ff9a" font-size="25">/____________\</text>
+    <text x="274" y="303" fill="#ffe475" font-size="22">||</text>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+    <text x="468" y="101" fill="#65ff9a" font-size="17" letter-spacing="3">// NEW_YEAR_PROTOCOL</text>
+    <g clip-path="url(#typeReveal)">
+      <text x="468" y="181" fill="#effff4" font-size="61" font-weight="800" letter-spacing="2">NEW YEAR TREE</text>
+    </g>
+    <text x="468" y="226" fill="#91aa9b" font-size="19">interactive 3D ASCII celebration</text>
+    <text x="468" y="272" fill="#65ff9a" font-size="17">$ npm run new-year -- --2027</text>
+    <rect x="856" y="254" width="10" height="23" fill="#65ff9a">
+      <animate attributeName="opacity" values="1;0;1" dur=".9s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <path d="M0 327 C150 303 260 348 410 326 S700 345 850 322 S1080 342 1200 319 V360 H0Z" fill="#e8fff0" opacity=".08"/>
+</svg>
+
