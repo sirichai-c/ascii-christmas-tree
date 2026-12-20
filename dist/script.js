@@ -2,6 +2,10 @@
   const canvas = document.querySelector("#scene");
   const ctx = canvas.getContext("2d");
   const root = document.documentElement;
+  const themeToggle = document.querySelector("#themeToggle");
+  const dockToggle = document.querySelector("#dockToggle");
+  const dockBody = document.querySelector("#dockBody");
+  let lightMode = false;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const compactViewport = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
   const limitedCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
@@ -57,6 +61,20 @@
       wish: "<h1>HELLO 2027</h1>", command: "open 2027.html --with=party.css",
     },
   };
+
+  const lightColors = new Map(
+    Object.values(themes).flatMap(({ accent, lights }) =>
+      [accent, ...lights].map((hex) => [
+        hex,
+        hex.slice(1).match(/../g).map((channel) => Math.round(parseInt(channel, 16) * .38)),
+      ])
+    )
+  );
+
+  function sceneColor(color) {
+    const channels = lightMode && lightColors.get(color);
+    return channels ? `rgb(${channels.join(", ")})` : color;
+  }
 
   const state = {
     lang: "javascript",
@@ -122,15 +140,19 @@
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateBackgroundGradients();
+    createScene();
+  }
+
+  function updateBackgroundGradients() {
     backgroundGradient = ctx.createRadialGradient(width * .52, height * .43, 20, width * .52, height * .43, Math.max(width, height) * .7);
-    backgroundGradient.addColorStop(0, "#090b0b");
-    backgroundGradient.addColorStop(.55, "#050606");
-    backgroundGradient.addColorStop(1, "#020303");
+    backgroundGradient.addColorStop(0, lightMode ? "#fafffc" : "#090b0b");
+    backgroundGradient.addColorStop(.55, lightMode ? "#eaf4ee" : "#050606");
+    backgroundGradient.addColorStop(1, lightMode ? "#d6e7dd" : "#020303");
     const groundY = height - Math.max(76, height * .085);
     snowBankGradient = ctx.createLinearGradient(0, groundY, 0, height);
-    snowBankGradient.addColorStop(0, "rgba(212, 247, 255, .17)");
-    snowBankGradient.addColorStop(1, "rgba(90, 148, 170, .025)");
-    createScene();
+    snowBankGradient.addColorStop(0, lightMode ? "rgba(86, 143, 159, .22)" : "rgba(212, 247, 255, .17)");
+    snowBankGradient.addColorStop(1, lightMode ? "rgba(107, 170, 184, .08)" : "rgba(90, 148, 170, .025)");
   }
 
   function createScene() {
@@ -238,14 +260,14 @@
     ctx.fillStyle = backgroundGradient;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.fillStyle = "rgba(255,255,255,.04)";
+    ctx.fillStyle = lightMode ? "rgba(38, 78, 59, .08)" : "rgba(255,255,255,.04)";
     const gridStep = lowPower ? 58 : 42;
     for (let x = 0; x < width; x += gridStep) ctx.fillRect(x, 0, 1, height);
     for (let y = 0; y < height; y += gridStep) ctx.fillRect(0, y, width, 1);
 
     for (const star of stars) {
       ctx.globalAlpha = star.alpha * (.72 + Math.sin(time * .001 + star.phase) * .28);
-      ctx.fillStyle = "#d9ffea";
+      ctx.fillStyle = lightMode ? "#477965" : "#d9ffea";
       ctx.fillRect(star.x, star.y, star.size, star.size);
     }
     ctx.globalAlpha = 1;
@@ -262,7 +284,7 @@
     ctx.closePath();
     ctx.fillStyle = snowBankGradient;
     ctx.fill();
-    ctx.strokeStyle = "rgba(225, 251, 255, .2)";
+    ctx.strokeStyle = lightMode ? "rgba(51, 111, 127, .3)" : "rgba(225, 251, 255, .2)";
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -293,7 +315,7 @@
       const depth = clamp((point.z + 240) / 480, 0, 1);
       const twinkle = .5 + .5 * Math.sin(time * .004 + point.phase);
       let alpha = .34 + depth * .66;
-      let color = point.color;
+      let color = sceneColor(point.color);
       let size = (point.type === "token" ? 11.5 : 9) * point.p * scale;
 
       if (point.type === "light") {
@@ -312,7 +334,7 @@
           }
         }
       } else if (point.type === "token") {
-        color = "#f4fff7";
+        color = lightMode ? "#17362a" : "#f4fff7";
         alpha = .72 + depth * .25;
         size = 11.5 * point.p * scale;
       }
@@ -336,7 +358,7 @@
       for (let i = 0; i < garland.length; i += 1) {
         const point = garland[i];
         ctx.globalAlpha = .45 + .5 * Math.sin(time * .002 + i * .3) ** 2;
-        ctx.fillStyle = i % 7 === 0 ? "#fff7c2" : theme.lights[0];
+        ctx.fillStyle = i % 7 === 0 ? (lightMode ? "#796222" : "#fff7c2") : sceneColor(theme.lights[0]);
         ctx.shadowBlur = state.glow ? 8 : 0;
         ctx.shadowColor = theme.lights[0];
         ctx.fillText(point.char, point.x, point.y);
@@ -348,7 +370,7 @@
     if (state.reveal > .91) {
       const pulse = 1 + Math.sin(time * .003) * .08;
       ctx.globalAlpha = 1;
-      ctx.fillStyle = theme.lights[0];
+      ctx.fillStyle = sceneColor(theme.lights[0]);
       ctx.shadowBlur = state.glow ? 30 : 0;
       ctx.shadowColor = theme.lights[0];
       ctx.font = `${Math.max(23, 35 * scale * pulse)}px ${monoFont}`;
@@ -361,11 +383,11 @@
       ctx.globalAlpha = .75;
       ctx.fillStyle = "#b77c4f";
       ctx.font = `700 ${Math.max(8, 11 * scale)}px ${monoFont}`;
-      ctx.fillText("[|||||]", centerX, baseY + 2);
+      // ctx.fillText("[|||||]", centerX, baseY + 2);
       ctx.globalAlpha = .85;
-      ctx.fillStyle = theme.accent;
+      ctx.fillStyle = sceneColor(theme.accent);
       ctx.font = `700 ${Math.max(7, 9 * scale)}px ${monoFont}`;
-      ctx.fillText("{ CHEERS }   < 2027 />   [ NEW_BEGINNING ]", centerX, baseY + 25 * scale);
+      // ctx.fillText("{ CHEERS }   < 2027 />   [ NEW_BEGINNING ]", centerX, baseY + 25 * scale);
     }
 
     ctx.globalAlpha = 1;
@@ -382,7 +404,7 @@
       flake.x += Math.sin(flake.y * .009 + flake.phase) * flake.drift * dt;
       if (flake.y > height + 4) { flake.y = -4; flake.x = Math.random() * width; }
       ctx.globalAlpha = flake.alpha;
-      ctx.fillStyle = "#e9fbff";
+      ctx.fillStyle = lightMode ? "#547e91" : "#e9fbff";
       if (flake.size > 1.35) {
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
@@ -444,7 +466,7 @@
       }
 
       ctx.globalAlpha = .9;
-      ctx.fillStyle = rocket.color;
+      ctx.fillStyle = sceneColor(rocket.color);
       ctx.shadowBlur = 18;
       ctx.shadowColor = rocket.color;
       ctx.beginPath();
@@ -487,7 +509,7 @@
       p.vx *= .992;
       const life = 1 - p.age / p.life;
       ctx.globalAlpha = life;
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = sceneColor(p.color);
       ctx.shadowBlur = state.glow ? 10 : 0;
       ctx.shadowColor = p.color;
       ctx.fillText(p.char, p.x, p.y);
@@ -542,13 +564,28 @@
     requestAnimationFrame(frame);
   }
 
+  function updateAccent() {
+    const { accent, rgb } = themes[state.lang];
+    const channels = lightMode ? lightColors.get(accent).join(", ") : rgb;
+    root.style.setProperty("--accent", lightMode ? `rgb(${channels})` : accent);
+    root.style.setProperty("--accent-rgb", channels);
+  }
+
+  themeToggle.addEventListener("click", () => {
+    lightMode = !lightMode;
+    root.dataset.colorMode = lightMode ? "light" : "dark";
+    themeToggle.setAttribute("aria-pressed", String(lightMode));
+    themeToggle.title = lightMode ? "Switch to dark mode" : "Switch to light mode";
+    updateAccent();
+    updateBackgroundGradients();
+  });
+
   function changeLanguage(language) {
     if (!themes[language]) return;
     state.lang = language;
     state.reveal = .02;
     const theme = themes[language];
-    root.style.setProperty("--accent", theme.accent);
-    root.style.setProperty("--accent-rgb", theme.rgb);
+    updateAccent();
     ui.wish.textContent = theme.wish;
     ui.command.textContent = theme.command;
     document.querySelectorAll(".lang").forEach((button) => {
@@ -566,6 +603,12 @@
     glowButton.classList.remove("active");
     glowButton.setAttribute("aria-pressed", "false");
   }
+
+  dockToggle.addEventListener("click", () => {
+    const expanded = dockToggle.getAttribute("aria-expanded") === "true";
+    dockToggle.setAttribute("aria-expanded", String(!expanded));
+    dockBody.inert = expanded;
+  });
 
   document.querySelectorAll(".lang").forEach((button) => button.addEventListener("click", () => changeLanguage(button.dataset.lang)));
 
@@ -613,7 +656,7 @@
     const keys = ["javascript", "python", "cpp", "rust", "html"];
     if (event.key >= "1" && event.key <= "5") changeLanguage(keys[Number(event.key) - 1]);
     if (event.key.toLowerCase() === "b") burst(width * .52, height * .43, 95);
-    if (event.key === " ") {
+    if (event.key === " " && event.target !== dockToggle) {
       event.preventDefault();
       state.spin = !state.spin;
       const button = document.querySelector('[data-toggle="spin"]');

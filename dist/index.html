@@ -4,33 +4,44 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#020806" />
-  <meta name="description" content="An interactive 3D ASCII New Year tree for programmers." />
-  <title>HELLO 2027 — Interactive ASCII Tree</title>
+  <meta name="description" content="An interactive 3D ASCII New Year tree" />
+  <title>Chrismas 2027 — Interactive ASCII Tree</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <canvas id="scene" aria-label="Interactive rotating 3D ASCII New Year tree"></canvas>
-  <picture class="santa-flight" aria-hidden="true">
-    <source srcset="./assets/realistic-santa-sleigh-clean.webp" type="image/webp" />
-    <img src="./assets/realistic-santa-sleigh-clean.png" alt="" />
-  </picture>
+<!--  <picture class="santa-flight" aria-hidden="true">-->
+<!--    <source srcset="./assets/realistic-santa-sleigh-clean.webp" type="image/webp" />-->
+<!--    <img src="./assets/realistic-santa-sleigh-clean.png" alt="" />-->
+<!--  </picture>-->
   <div class="scanlines" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="identity" dir="ltr">
       <span class="identity-mark">*&gt;_</span>
-      <span><b>HELLO 2027</b><small>ASCII NEW YEAR TREE</small></span>
+      <span>
+        <b>HELLO 2027</b>
+        <small>ASCII NEW YEAR TREE</small>
+      </span>
     </div>
 
-    <div class="now-playing" aria-live="polite">
-      <span class="live-dot"></span>
-      <span>COUNTDOWN</span>
-      <strong id="countdown">00D : 00H : 00M : 00S</strong>
+    <div class="now-playing">
+      <div class="countdown-label">
+        <span class="live-dot"></span>
+        <span>COUNTDOWN</span>
+      </div>
+      <strong id="countdown" aria-live="polite">00D : 00H : 00M : 00S</strong>
     </div>
 
-    <div class="clock" dir="ltr">
-      <span id="clock">00:00:00</span>
-      <small>LOCAL TIME</small>
+    <div class="topbar-end">
+      <div class="clock" dir="ltr">
+        <span id="clock">00:00:00</span>
+        <small>LOCAL TIME</small>
+      </div>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+        <span class="theme-icon-sun" aria-hidden="true">☀</span>
+        <span class="theme-icon-moon" aria-hidden="true">☾</span>
+      </button>
     </div>
   </header>
 
@@ -57,25 +68,30 @@
   </div>
 
   <section class="control-dock" aria-label="Interactive controls">
-    <div class="dock-head">
+    <button type="button" class="dock-head" id="dockToggle" aria-expanded="true" aria-controls="dockBody">
       <span>LANGUAGE_MODE</span>
-      <span class="keyboard-help" dir="ltr">KEYS 1—5</span>
-    </div>
+      <span class="keyboard-help" dir="ltr" aria-hidden="true">KEYS 1—5</span>
+      <span class="dock-chevron" aria-hidden="true"></span>
+    </button>
 
-    <div class="languages" id="languages" dir="ltr">
-      <button type="button" class="lang active" data-lang="javascript" aria-pressed="true"><i>JS</i><span>JavaScript</span></button>
-      <button type="button" class="lang" data-lang="python" aria-pressed="false"><i>PY</i><span>Python</span></button>
-      <button type="button" class="lang" data-lang="cpp" aria-pressed="false"><i>C++</i><span>C++</span></button>
-      <button type="button" class="lang" data-lang="rust" aria-pressed="false"><i>RS</i><span>Rust</span></button>
-      <button type="button" class="lang" data-lang="html" aria-pressed="false"><i>&lt;/&gt;</i><span>HTML</span></button>
-    </div>
+    <div class="dock-body" id="dockBody">
+      <div class="dock-body-content">
+        <div class="languages" id="languages" dir="ltr">
+          <button type="button" class="lang active" data-lang="javascript" aria-pressed="true"><i>JS</i><span>JavaScript</span></button>
+          <button type="button" class="lang" data-lang="python" aria-pressed="false"><i>PY</i><span>Python</span></button>
+          <button type="button" class="lang" data-lang="cpp" aria-pressed="false"><i>C++</i><span>C++</span></button>
+          <button type="button" class="lang" data-lang="rust" aria-pressed="false"><i>RS</i><span>Rust</span></button>
+          <button type="button" class="lang" data-lang="html" aria-pressed="false"><i>&lt;/&gt;</i><span>HTML</span></button>
+        </div>
 
-    <div class="dock-actions" dir="ltr">
-      <button type="button" class="mini-toggle active" data-toggle="spin" aria-pressed="true"><i></i> AUTO ROTATE</button>
-      <button type="button" class="mini-toggle active" data-toggle="lights" aria-pressed="true"><i></i> LIGHTS</button>
-      <button type="button" class="mini-toggle active" data-toggle="snow" aria-pressed="true"><i></i> SNOW</button>
-      <button type="button" class="mini-toggle active" data-toggle="glow" aria-pressed="true"><i></i> GLOW</button>
-      <button type="button" class="burst-button" id="burstButton">LAUNCH FIREWORKS <span>✦</span></button>
+        <div class="dock-actions" dir="ltr">
+          <button type="button" class="mini-toggle active" data-toggle="spin" aria-pressed="true"><i></i> AUTO ROTATE</button>
+          <button type="button" class="mini-toggle active" data-toggle="lights" aria-pressed="true"><i></i> LIGHTS</button>
+          <button type="button" class="mini-toggle active" data-toggle="snow" aria-pressed="true"><i></i> SNOW</button>
+          <button type="button" class="mini-toggle active" data-toggle="glow" aria-pressed="true"><i></i> GLOW</button>
+          <button type="button" class="burst-button" id="burstButton">LAUNCH FIREWORKS <span>✦</span></button>
+        </div>
+      </div>
     </div>
   </section>
 
