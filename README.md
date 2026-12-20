@@ -1,4 +1,4 @@
-# NEW YEAR TREE
+# Ascii christmas tree
 
 หน้าเว็บฉลองปีใหม่ 2027 สร้างด้วย HTML, CSS, JavaScript และ Canvas 2D ลากเพื่อหมุนต้นไม้ ASCII เปลี่ยนชุดตัวอักษรตามภาษาโปรแกรม และจุดพลุได้
 
